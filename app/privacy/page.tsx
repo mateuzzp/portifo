@@ -3,7 +3,7 @@ import Link from "next/link";
 import LegalPage from "@/app/components/LegalPage";
 
 export const metadata: Metadata = {
-  title: "Política de Privacidade — Mateus Pires",
+  title: "Política de Privacidade",
   description: "Política de privacidade dos serviços e aplicativos de Mateus Pires.",
 };
 

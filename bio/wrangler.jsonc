@@ -1,0 +1,33 @@
+// Bio de mateuzzp.com (Worker "mateuzzp"): páginas estáticas em public/, formulário de leads
+// (/api/lead → D1), robô de comentários do YouTube/TikTok (cron) e o portfólio em /portfolio,
+// repassado ao Worker "mateuzzp-portfolio" por service binding.
+//
+// Os Cron Triggers já existentes ficam como estão: sem a chave "triggers" o wrangler não mexe neles.
+// O secret ZERNIO_API_KEY também já existe no Worker e é mantido no deploy.
+{
+  "name": "mateuzzp",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "mateuzzp.com", "custom_domain": true },
+    { "pattern": "www.mateuzzp.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*", "/portfolio", "/portfolio/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "mateuzzp-leads", "database_id": "2993bd71-ea09-4a82-8ecc-d803fc2b6d32" }
+  ],
+  "services": [
+    { "binding": "PORTFOLIO", "service": "mateuzzp-portfolio" }
+  ],
+  "vars": {
+    "YT_MODO": "ligado"
+  }
+}
