@@ -3,7 +3,7 @@ import Link from "next/link";
 import LegalPage from "@/app/components/LegalPage";
 
 export const metadata: Metadata = {
-  title: "Termos de Uso — Mateus Pires",
+  title: "Termos de Uso",
   description: "Termos de uso dos serviços e aplicativos de Mateus Pires.",
 };
 

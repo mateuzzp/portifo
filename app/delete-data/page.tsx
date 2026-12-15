@@ -3,7 +3,7 @@ import Link from "next/link";
 import LegalPage from "@/app/components/LegalPage";
 
 export const metadata: Metadata = {
-  title: "Exclusão de Dados — Mateus Pires",
+  title: "Exclusão de Dados",
   description: "Solicite a exclusão dos seus dados pessoais dos serviços de Mateus Pires.",
 };
 

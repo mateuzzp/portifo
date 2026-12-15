@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O prompt da entrevista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: uma coluna; o prompt é o objeto principal, como um bilhete pra colar; o resto é instrução curta em volta */
+:root {
+  --bg: #F4F2EE;
+  --fg: #141414;
+  --muted: #6d6a63;
+  --card: #ffffff;
+  --line: #dcd7cd;
+  --accent: #FFD60A;
+  --bad: #d23a2a;
+  --display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121212; --fg: #f1efe9; --muted: #a29e95; --card: #1c1c1c; --line: #2e2c29; --accent: #FFD60A; --bad: #ff7a6b; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #121212; --fg: #f1efe9; --muted: #a29e95; --card: #1c1c1c; --line: #2e2c29; --accent: #FFD60A; --bad: #ff7a6b; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font-family: var(--display); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 64px }
+main { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+h1 { font-weight: 700; font-size: clamp(36px, 9vw, 56px); line-height: 1.02; letter-spacing: -.03em; margin: 8px 0 0; text-wrap: balance }
+h1 s { text-decoration-color: var(--bad); text-decoration-thickness: 6px }
+.lead { color: var(--muted); font-size: 19px; margin: 14px 0 0; max-width: 34em }
+h2 { font-size: 24px; letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance }
+.prompt { background: var(--card); border: 2px solid var(--fg); border-radius: 16px; overflow: hidden; box-shadow: 8px 8px 0 var(--accent) }
+.prompt pre { margin: 0; padding: 18px; font-family: var(--mono); font-size: 14px; line-height: 1.65; white-space: pre-wrap; overflow-x: auto }
+.prompt pre em { font-style: normal; background: var(--accent); color: #141414; border-radius: 4px; padding: 0 3px }
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted) }
+button { font: 600 14px var(--display); background: var(--accent); color: #141414; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer }
+button:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px }
+ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px }
+ol li::marker { font-weight: 700 }
+.exemplo { border-left: 4px solid var(--accent); padding: 4px 0 4px 16px; color: var(--muted) }
+.exemplo b { color: var(--fg) }
+.erros { display: grid; gap: 10px }
+.erro { display: grid; grid-template-columns: 1fr; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px }
+.erro .x { color: var(--bad); text-decoration: line-through }
+.voltar { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); font-family: var(--mono); font-size: 13px }
+.voltar img { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--fg) }
+.mais { display: flex; align-items: center; gap: 14px; text-decoration: none; color: #fff; background: #1E7A57; border-radius: 20px; padding: 16px 18px; box-shadow: 5px 5px 0 var(--fg) }
+.mais b { font-size: 18px } .mais span { font-size: 14px; opacity: .85; display: block }
+</style>
+</head>
+<body>
+
+<main>
+  <a class="voltar" href="/"><img src="/img/mateus.jpg" width="320" height="320" alt="">← @mateuzzp</a>
+  <header>
+    <div class="eyebrow">@mateuzzp · prompt</div>
+    <h1><s>Escrever prompt.</s> Pedir pra IA te entrevistar.</h1>
+    <p class="lead">Em vez de tentar explicar tudo de uma vez, eu peço pra IA me fazer perguntas antes de começar. Ela descobre o que eu esqueci de dizer.</p>
+  </header>
+
+  <section>
+    <div class="prompt">
+      <div class="barra"><span>cola no Claude ou no ChatGPT · troca o que está em amarelo</span><button type="button" id="copiar">Copiar</button></div>
+      <pre id="texto">Quero criar <em>[o que você quer criar, em 1 ou 2 frases]</em>.
+
+Pra quem é: <em>[quem vai usar e em que situação]</em>.
+O que existe hoje: <em>[nada / uma planilha / um sistema antigo / faço tudo na mão]</em>.
+Meu nível técnico: <em>[não programo / programo um pouco / sou dev]</em>.
+Prazo e limites: <em>[ex.: quero algo funcionando em 1 semana, sem pagar ferramenta]</em>.
+
+Teu papel: age como um gerente de produto sênior e um dev experiente trabalhando juntos. Antes de escrever qualquer código, texto ou plano, tu vai me entrevistar.
+
+REGRAS DA ENTREVISTA
+1. Uma pergunta por vez. Espera a minha resposta antes de fazer a próxima.
+2. No máximo 10 perguntas. Começa pelas que mais mudam o resultado (o problema, quem usa, o que é sucesso) e deixa detalhe visual pro fim.
+3. Português simples. Se usar termo técnico, explica em uma frase.
+4. Quando a pergunta tiver respostas comuns, me dá de 2 a 4 opções com prós e contras curtos e diz qual tu recomenda e por quê.
+5. Se eu responder "não sei", sugere o caminho mais seguro e segue.
+6. Se perceber um risco (custo escondido, bloqueio de conta, LGPD, dado sensível, algo que não aguenta crescer), me avisa na hora, mesmo que eu não tenha perguntado.
+7. Não presume nada que eu não disse. Se precisar presumir, fala "estou assumindo X" e confirma comigo.
+
+O QUE A ENTREVISTA PRECISA COBRIR
+- O problema real e como a pessoa resolve isso hoje
+- Quem usa, com que frequência e em qual aparelho
+- Como eu vou saber que deu certo (o que é "funcionou")
+- Os dados: o que entra, o que sai e onde fica guardado
+- Integrações (WhatsApp, pagamento, planilha, e-mail, agenda...)
+- O que NÃO pode acontecer de jeito nenhum
+- Orçamento e prazo
+
+DEPOIS DA ENTREVISTA, ME ENTREGA NESTA ORDEM
+1. Um resumo de 5 linhas do que tu entendeu, pra eu corrigir se estiver errado.
+2. Versão 1: o mínimo que já resolve o problema, numa lista curta.
+3. Fica pra depois: o que a gente cortou agora e por quê.
+4. Riscos e decisões em aberto, com a tua recomendação pra cada um.
+5. O plano de construção em etapas pequenas, cada uma com um jeito simples de eu testar.
+
+Espera o meu "sim" antes de começar a construir. Depois do sim, faz uma etapa por vez e me mostra o resultado antes de seguir pra próxima.</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Por que funciona</h2>
+    <ol>
+      <li>Ninguém consegue explicar tudo de primeira. As perguntas puxam o que estava só na tua cabeça.</li>
+      <li>A IA aponta problema antes de existir código.</li>
+      <li>O plano corta o que não precisa agora, e a primeira versão sai mais rápido.</li>
+      <li>As regras impedem a IA de presumir coisa e de sair construindo antes de tu aprovar.</li>
+    </ol>
+    <p class="exemplo">No meu teste, a segunda pergunta foi: <b>"O WhatsApp vai conectar por QR Code ou pela API oficial?"</b> Eu nem tinha pensado nisso, e ela já avisou que pelo QR Code o número pode ser bloqueado.</p>
+  </section>
+
+  <section>
+    <h2>E depois do "sim"</h2>
+    <div class="erros">
+      <div class="erro"><span class="x">Pedir tudo de uma vez</span><span>Pede uma parte, testa, e só depois segue.</span></div>
+      <div class="erro"><span class="x">Não dar contexto</span><span>Conta o que é teu projeto e pra quem é.</span></div>
+      <div class="erro"><span class="x">Aceitar sem ler</span><span>Lê o que ela fez antes de aceitar.</span></div>
+    </div>
+  </section>
+  <a class="mais" href="/agente/"><span style="font-size:28px">🤖</span><span><b>Quer uma secretária de IA no teu WhatsApp?</b><span>Entra na lista do teste da Tinli →</span></span></a>
+</main>
+
+<script>
+  const b = document.getElementById('copiar');
+  b.addEventListener('click', () => {
+    const t = document.getElementById('texto').innerText;
+    navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copiado ✓'; setTimeout(() => (b.textContent = 'Copiar'), 1800); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById('texto')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selecionado: Cmd+C'; });
+  });
+</script>
+</body>
+</html>

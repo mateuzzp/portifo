@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tinli · Teste a secretária de IA</title>
+<meta name="description" content="Uma secretária de IA no WhatsApp do teu negócio: responde cliente, marca horário e te chama quando precisa de ti. Entra na lista pra testar primeiro.">
+<meta property="og:title" content="Teu cliente chama às 22h. A Tinli responde.">
+<meta property="og:description" content="Secretária de IA no WhatsApp: responde, marca horário e sabe a hora de te chamar. Entra na lista pra testar primeiro.">
+<meta property="og:image" content="https://mateuzzp.com/agente/img/turma.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=Plus+Jakarta+Sans:wght@800&display=swap">
+<style>
+/* Layout: a página inteira fala a língua do WhatsApp. Topo e hero iguais aos da LP da Tinli (título em 2 linhas, 2 botões, turma encostando embaixo);
+   prova = "cliente chato" com o que ela fez de verdade; todo botão abre um modal que é um chat com a Bia (2 passos). */
+:root {
+  --bg: #FBF7F1;
+  --fg: #16231D;
+  --muted: #5E6B64;
+  --card: #FFFFFF;
+  --line: #E9E1D5;
+  --brand: #1E7A57;
+  --brand-ink: #FFFFFF;
+  --deep: #0E2A20;
+  --deep-ink: #EAF6EF;
+  --coral: #FF8A6B;
+  --coral-soft: #FFE6DD;
+  --mint-soft: #DFF3E9;
+  --lilac-soft: #ECE6FB;
+  --sun: #FFD54A;
+  --sun-soft: #FFF2C7;
+  --zap-bg: #EFE7DC;
+  --zap-out: #D9FDD3;
+  --zap-in: #FFFFFF;
+  --erro: #C2412D;
+  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body: "Nunito Sans", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1713; --fg: #EEF3EF; --muted: #A3B1A9; --card: #17221C; --line: #26342C; --brand: #3FBF8A; --brand-ink: #0F1713;
+  --deep: #0A1F17; --coral-soft: #3A2620; --mint-soft: #16302A; --lilac-soft: #262338; --sun-soft: #33301C;
+  --zap-bg: #0B141A; --zap-out: #005C4B; --zap-in: #1F2C34; --erro: #FF8A7A; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0F1713; --fg: #EEF3EF; --muted: #A3B1A9; --card: #17221C; --line: #26342C; --brand: #3FBF8A; --brand-ink: #0F1713;
+  --deep: #0A1F17; --coral-soft: #3A2620; --mint-soft: #16302A; --lilac-soft: #262338; --sun-soft: #33301C;
+  --zap-bg: #0B141A; --zap-out: #005C4B; --zap-in: #1F2C34; --erro: #FF8A7A; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { scroll-behavior: smooth }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.55; overflow-x: hidden }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)) }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -.025em; line-height: 1; margin: 0; text-wrap: balance }
+a { color: inherit }
+button { font: inherit; color: inherit; cursor: pointer }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px }
+
+/* ── topo: igual ao da LP (largo, logo em texto, links e botão à direita, linha só quando rola) ── */
+.topo { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid transparent; transition: border-color .15s }
+.topo.rolou { border-bottom-color: var(--line) }
+.topo-in { display: flex; align-items: center; gap: 30px; min-height: 74px; padding: 0 clamp(16px, 3vw, 44px) 0 clamp(16px, 3.55vw, 52px) }
+.marca { font-weight: 800; font-size: clamp(1.6rem, 2.5vw, 2.35rem); letter-spacing: -.02em; color: var(--brand); text-decoration: none }
+.nav { display: flex; gap: 30px; margin-left: auto }
+.nav a { font-weight: 500; font-size: 15.5px; text-decoration: none }
+.nav a:hover { color: var(--brand) }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 99px; font-weight: 800; text-decoration: none; transition: transform .15s, box-shadow .15s }
+.btn:hover { transform: translateY(-2px) }
+.btn-p { background: var(--brand); color: var(--brand-ink); font-size: 18px; padding: 17px 28px; box-shadow: 0 14px 30px -12px var(--brand) }
+.btn-topo { background: var(--brand); color: var(--brand-ink); font-weight: 700; min-height: 43px; padding: 0 24px; font-size: 16px; margin-left: 8px }
+@media (max-width: 899px) { .nav { display: none } .btn-topo { margin-left: auto } }
+
+/* ── hero: igual à da LP. Título em Plus Jakarta Sans, 2 botões e a turma encostando embaixo ── */
+.hero { overflow: hidden; text-align: center }
+.hero-txt { padding: clamp(20px, 1.9vw, 28px) 16px 0; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1 }
+.hero h1 { font-family: "Plus Jakarta Sans", var(--display); font-weight: 800; font-size: clamp(36px, 4.45vw, 66px); line-height: 1.05; letter-spacing: -.03em }
+.hero h1 .ponto { margin-left: -.07em } /* o ponto da Jakarta fica solto; na LP ele encosta na palavra */
+.hero .sub { margin: clamp(12px, 1.1vw, 16px) 0 0; font-size: clamp(17px, 1.72vw, 25px); line-height: 1.3 }
+.hero .ctas { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: clamp(18px, 1.6vw, 24px) }
+.hero .ctas .btn { min-height: 52px; padding: 0 32px; font-size: 17.5px; font-weight: 700; box-shadow: none }
+.hero .btn-2 { background: var(--card); color: var(--fg); border: 1px solid var(--line) }
+.hero .btn-2:hover { border-color: var(--muted) }
+/* A arte tem margem transparente: passa um pouco das bordas, sobe atrás dos botões e encosta embaixo (como na LP). */
+.hero-turma img { display: block; width: 104.2%; max-width: none; height: auto; margin: -8.45% 0 -1.49% -2.16% }
+@media (max-width: 1100px) { .hero-turma img { margin-top: -3.5% } }
+@media (max-width: 719px) {
+  .hero .sub { text-wrap: balance } .br-desk { display: none }
+  .hero .ctas { flex-direction: column; align-items: stretch; width: 100%; max-width: 360px }
+  .hero-turma img { margin-top: 20px }
+}
+
+/* faixa */
+.faixa { background: var(--deep); color: var(--deep-ink); overflow: hidden; padding-block: 16px; transform: rotate(-1.2deg); margin-block: 10px 30px }
+.faixa .rolo { display: flex; gap: 34px; width: max-content; animation: rola 28s linear infinite; font-family: var(--display); font-weight: 800; font-size: 22px; white-space: nowrap }
+.faixa .rolo span::after { content: "✦"; margin-left: 34px; color: var(--sun) }
+@keyframes rola { to { transform: translateX(-50%) } }
+
+/* seções */
+section { padding-block: 52px }
+.olho { font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--brand) }
+.titulo { font-size: clamp(34px, 7vw, 54px); font-weight: 800; margin: 8px 0 26px; max-width: 16em }
+.titulo + .lead2 { color: var(--muted); font-size: 18px; margin: -10px 0 28px; max-width: 36em }
+
+/* prova: cliente chato */
+.provas { display: grid; gap: 16px }
+@media (min-width: 820px) { .provas { grid-template-columns: repeat(3, 1fr) } }
+.prova { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 12px; position: relative }
+.prova .zap { background: var(--zap-bg); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px; height: 210px; justify-content: flex-end }
+.prova h3 { min-height: 2.05em; display: flex; align-items: flex-end }
+.prova .zap .msg { animation: none; font-size: 14px }
+.prova .aviso-dona { align-self: center; font-size: 12px; font-weight: 800; background: var(--sun-soft); color: var(--fg); border-radius: 10px; padding: 6px 10px; text-align: center }
+.prova h3 { font-size: 23px }
+.prova p { margin: 0; color: var(--muted) }
+.carimbo { position: absolute; top: -12px; right: 16px; background: var(--erro); color: #fff; font-family: var(--display); font-weight: 800; font-size: 14px; text-transform: uppercase; border-radius: 8px; padding: 5px 10px; transform: rotate(4deg) }
+.carimbo.ok { background: var(--brand); color: var(--brand-ink) }
+.nota { font-size: 14px; color: var(--muted); margin-top: 16px }
+
+/* passos */
+.passos { display: grid; gap: 16px; counter-reset: p }
+@media (min-width: 760px) { .passos { grid-template-columns: repeat(3, 1fr) } }
+.passo { border-radius: 30px; padding: 22px 22px 26px; display: flex; flex-direction: column; gap: 6px }
+.passo:nth-child(1) { background: var(--coral-soft) } .passo:nth-child(2) { background: var(--lilac-soft) } .passo:nth-child(3) { background: var(--sun-soft) }
+.passo img { width: 128px; height: 128px; align-self: center; transition: transform .3s }
+.passo:hover img { transform: rotate(-6deg) scale(1.05) }
+.passo .n { font-weight: 800; font-size: 13px; color: var(--brand); text-transform: uppercase; letter-spacing: .06em }
+.passo h3 { font-size: 25px } .passo p { margin: 0; color: var(--muted) }
+
+/* o que faz */
+.faz { display: grid; gap: 16px }
+@media (min-width: 760px) { .faz { grid-template-columns: 1fr 1fr } }
+.bloco { background: var(--mint-soft); border-radius: 30px; padding: 26px; display: grid; grid-template-columns: 1fr 92px; gap: 10px; align-items: start }
+.bloco:nth-child(2) { background: var(--lilac-soft) }
+.bloco h3 { font-size: 25px }
+.bloco ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; grid-column: 1 / -1 }
+.bloco li { display: flex; gap: 10px } .bloco li::before { content: "✓"; color: var(--brand); font-weight: 800 }
+.bloco img { width: 92px; height: 92px; grid-row: 1; grid-column: 2 }
+
+/* chamada final */
+.final { background: var(--deep); color: var(--deep-ink); border-radius: 40px; padding: 40px 0 0; text-align: center; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 16px }
+.final h2 { font-size: clamp(36px, 8vw, 64px); font-weight: 800 }
+.final p { margin: 0; opacity: .8; max-width: 30em }
+.final .btn-p { background: var(--sun); color: #16231D; box-shadow: none }
+.final > :not(img) { margin-inline: 24px }
+/* turma de ponta a ponta e encostando no fim do card (como na LP: a arte tem margem transparente) */
+.final img { display: block; align-self: stretch; width: 104.2%; max-width: none; height: auto; margin: 8px 0 -1.49% -2.16% }
+
+/* faq */
+.faq { display: grid; gap: 10px }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px }
+summary { font-weight: 800; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px }
+summary::after { content: "+"; font-size: 22px; line-height: 1; color: var(--brand) }
+details[open] summary::after { content: "–" }
+details p { margin: 10px 0 0; color: var(--muted) }
+footer { padding-block: 30px 50px; color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between }
+
+/* ── modal: chat com a Bia ── */
+dialog { border: 0; padding: 0; background: transparent; color: var(--fg); max-width: none; max-height: none; width: 100%; height: 100%; margin: 0 }
+dialog::backdrop { background: rgba(8, 22, 16, .62); backdrop-filter: blur(4px) }
+.folha { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, calc(100% - 24px)); max-height: calc(100% - 24px); display: flex; flex-direction: column; background: var(--zap-bg); border-radius: 30px; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); animation: sobe .35s cubic-bezier(.2,.9,.3,1.1) }
+@media (max-width: 560px) { .folha { top: auto; bottom: 0; transform: translateX(-50%); width: 100%; max-height: 94%; border-radius: 28px 28px 0 0 } }
+@keyframes sobe { from { opacity: 0; translate: 0 40px } }
+.folha header { background: #075E54; color: #fff; display: flex; align-items: center; gap: 12px; padding: 14px 16px }
+.folha header img { width: 42px; height: 42px; border-radius: 50%; background: #fff }
+.folha header b { display: block } .folha header span { font-size: 12px; opacity: .85 }
+.fechar { margin-left: auto; background: rgba(255,255,255,.15); color: #fff; border: 0; width: 38px; height: 38px; border-radius: 50%; font-size: 20px; line-height: 1 }
+.progresso { display: flex; gap: 6px; padding: 10px 16px 0 } .progresso i { flex: 1; height: 4px; border-radius: 4px; background: rgba(0,0,0,.12) } .progresso i.on { background: var(--brand) }
+.corpo { overflow-y: auto; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 10px }
+.corpo .msg { max-width: 88%; font-size: 15px }
+#passo1, #passo2 { display: flex; flex-direction: column; gap: 10px }
+.campo { background: var(--card); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; align-self: stretch; animation: entra .35s .1s both }
+.campo label { font-weight: 800; font-size: 14px; display: flex; flex-direction: column; gap: 6px }
+.campo input[type=text], .campo input[type=tel] { font: 16px var(--body); padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); width: 100% }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0 }
+.chips legend { font-weight: 800; font-size: 14px; margin-bottom: 8px; padding: 0 }
+.chips label { position: relative; font-weight: 700; font-size: 14px }
+.chips input { position: absolute; opacity: 0; inset: 0 }
+.chips span { display: block; border: 1.5px solid var(--line); background: var(--bg); border-radius: 99px; padding: 8px 13px; transition: background .15s, border-color .15s }
+.chips input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--brand-ink) }
+.chips input:focus-visible + span { outline: 3px solid var(--coral); outline-offset: 2px }
+.check { flex-direction: row !important; align-items: flex-start; gap: 10px !important; font-weight: 600 !important; color: var(--muted) }
+.check input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--brand) }
+.oculto { position: absolute; left: -9999px }
+.enviar { width: 100%; background: var(--brand); color: var(--brand-ink); border: 0; border-radius: 99px; padding: 15px; font-weight: 800; font-size: 17px }
+.enviar[disabled] { opacity: .6; cursor: default }
+.voltar { background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 14px; padding: 4px; align-self: flex-start }
+.erro { margin: 0; font-size: 14px; font-weight: 700; color: var(--erro) }
+.pronto { text-align: center; align-items: center }
+.pronto img { width: 150px; height: 150px; animation: comemora 1.2s ease-in-out infinite alternate }
+.pronto b { font-family: var(--display); font-size: 30px }
+@keyframes comemora { to { transform: rotate(-6deg) scale(1.06) } }
+.confete { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
+.confete i { position: absolute; top: -10px; width: 8px; height: 14px; border-radius: 2px; animation: cai 1.6s ease-in forwards }
+@keyframes cai { to { transform: translateY(560px) rotate(540deg); opacity: .2 } }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } *, *::before, *::after { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<header class="topo" id="topo">
+  <div class="topo-in">
+    <a class="marca" href="#">Tinli</a>
+    <nav class="nav" aria-label="Principal"><a href="#como-funciona">Como funciona</a><a href="#o-que-faz">O que ela faz</a><a href="#perguntas">Perguntas</a></nav>
+    <button class="btn btn-topo" type="button" data-abrir>Quero testar →</button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-txt">
+    <h1>Teu cliente chama às 22h<span class="ponto">.</span><br>A Tinli responde<span class="ponto">.</span></h1>
+    <p class="sub">Uma secretária de IA no WhatsApp do teu negócio. <br class="br-desk">Atende a qualquer hora, marca horário e te chama quando precisa de ti.</p>
+    <div class="ctas">
+      <button class="btn btn-p" type="button" data-abrir>Quero testar primeiro →</button>
+      <a class="btn btn-2" href="#como-funciona">Ver como funciona</a>
+    </div>
+  </div>
+  <div class="hero-turma">
+    <img src="img/hero-turma-1280.webp" srcset="img/hero-turma-800.webp 800w, img/hero-turma-1280.webp 1280w, img/hero-turma-1896.webp 1896w"
+      sizes="105vw" width="1896" height="830" alt="A turma de secretárias da Tinli: Lia, Téo, Bia, Zeca e Nina, sorrindo." fetchpriority="high" decoding="async">
+  </div>
+</div>
+
+<div class="faixa" aria-hidden="true"><div class="rolo">
+  <span>Barbearia</span><span>Salão</span><span>Clínica</span><span>Estúdio de tatuagem</span><span>Pet shop</span><span>Loja de roupa</span><span>Personal</span><span>Estética</span>
+  <span>Barbearia</span><span>Salão</span><span>Clínica</span><span>Estúdio de tatuagem</span><span>Pet shop</span><span>Loja de roupa</span><span>Personal</span><span>Estética</span>
+</div></div>
+
+<section>
+  <div class="wrap">
+    <span class="olho">Teste de verdade</span>
+    <h2 class="titulo">Eu fingi ser o cliente mais chato possível</h2>
+    <p class="lead2">Testei no chat de teste da própria Tinli. Olha o que ela fez em cada situação.</p>
+    <div class="provas">
+      <div class="prova"><span class="carimbo">Sem inventar preço</span>
+        <div class="zap"><div class="msg cli">Oi! Faz um desconto na escova pra mim?<small>21:16</small></div><div class="msg ia">Oi! Deixa eu ver isso aqui e já te falo 😊<small>21:16</small></div><span class="aviso-dona">🙋 Passou a conversa pra dona</span></div>
+        <h3>Pedi desconto</h3><p>Ela não deu desconto por conta própria. Segurou o cliente e chamou a dona pra decidir.</p></div>
+      <div class="prova"><span class="carimbo">Não chutou</span>
+        <div class="zap"><div class="msg cli">Vocês aceitam cartão em 10x?<small>21:18</small></div><span class="aviso-dona">🙋 Passou a conversa pra dona</span></div>
+        <h3>Perguntei o que ela não sabia</h3><p>Em vez de inventar uma resposta, ela passou pra quem sabe.</p></div>
+      <div class="prova"><span class="carimbo ok">Chamou a dona</span>
+        <div class="zap"><div class="msg cli">Quero falar com o dono<small>21:18</small></div><div class="msg ia">Já vou ver isso aqui e te retorno em instantes 😊<small>21:18</small></div><span class="aviso-dona">🙋 Passou a conversa pra dona</span></div>
+        <h3>Pedi o dono</h3><p>Ela pausou a conversa na hora. A dona assume dali.</p></div>
+    </div>
+    <p class="nota">Num cliente real, a conversa aparece no teu painel em "Precisa de você".</p>
+  </div>
+</section>
+
+<section id="como-funciona">
+  <div class="wrap">
+    <span class="olho">Como funciona</span>
+    <h2 class="titulo">Três passos e ela tá atendendo</h2>
+    <div class="passos">
+      <div class="passo"><img src="img/nina.webp" width="512" height="512" alt="Nina, a coruja secretária"><span class="n">Passo 1</span><h3>Escolhe tua secretária</h3><p>São cinco, cada uma com um jeito. Dá o nome que tu quiser.</p></div>
+      <div class="passo"><img src="img/bia.webp" width="512" height="512" alt="Bia, a secretária roxa"><span class="n">Passo 2</span><h3>Conversa com ela</h3><p>Ela pergunta sobre o teu negócio: serviços, preços e horários. Depois tu testa num chat, fingindo ser cliente.</p></div>
+      <div class="passo"><img src="img/zeca.webp" width="512" height="512" alt="Zeca, o secretário amarelo"><span class="n">Passo 3</span><h3>Conecta teu WhatsApp</h3><p>Lê um QR Code com o celular do negócio e ela começa a atender.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="o-que-faz">
+  <div class="wrap">
+    <span class="olho">O que ela faz</span>
+    <h2 class="titulo">Feita pra quem atende pelo WhatsApp</h2>
+    <div class="faz">
+      <div class="bloco"><h3>Pra quem agenda horário</h3><img src="img/teo.webp" width="512" height="512" alt="">
+        <ul><li>Mostra os horários livres e marca na hora</li><li>Sabe quando o negócio tá fechado e oferece outro dia</li><li>Manda lembrete antes do horário</li><li>Chama quem faltou pra marcar de novo</li></ul></div>
+      <div class="bloco"><h3>Pra quem vende</h3><img src="img/lia.webp" width="512" height="512" alt="">
+        <ul><li>Tira dúvidas sobre produtos e preços</li><li>Responde do jeito que tu fala</li><li>Chama de volta quem parou no meio</li><li>Te chama quando precisa de ti</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="final">
+      <h2>Quer ela no teu WhatsApp?</h2>
+      <p>Deixa teu contato. Quando abrir a vaga do teu negócio, eu te chamo e te ajudo a montar a tua.</p>
+      <button class="btn btn-p" type="button" data-abrir>Garantir minha vaga →</button>
+      <img src="img/hero-turma-1280.webp" srcset="img/hero-turma-800.webp 800w, img/hero-turma-1280.webp 1280w, img/hero-turma-1896.webp 1896w"
+        sizes="(max-width: 1120px) 105vw, 1120px" width="1896" height="830" alt="" loading="lazy" decoding="async">
+    </div>
+  </div>
+</section>
+
+<section id="perguntas">
+  <div class="wrap">
+    <span class="olho">Perguntas</span>
+    <h2 class="titulo">Antes de tu entrar na lista</h2>
+    <div class="faq">
+      <details><summary>Preciso saber mexer com tecnologia?</summary><p>Não. Tu responde umas perguntas sobre o teu negócio e a secretária fica pronta. Nada de prompt nem configuração difícil.</p></details>
+      <details><summary>Ela usa o WhatsApp do meu negócio?</summary><p>Sim. Tu conecta lendo um QR Code com o celular do negócio, igual o WhatsApp Web.</p></details>
+      <details><summary>E se o cliente pedir algo que ela não sabe?</summary><p>Ela não inventa. Para naquela conversa e te chama, pra tu assumir.</p></details>
+      <details><summary>Como funciona o teste?</summary><p>Tô liberando aos poucos. Quando chegar a tua vez, te chamo no WhatsApp e explico tudo.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <span>Tinli · feito por <a href="https://instagram.com/mateuzzp">@mateuzzp</a></span>
+  <span>Teus dados ficam só comigo e servem só pra te chamar sobre o teste. Pra apagar, me manda uma mensagem.</span>
+</footer>
+
+<dialog id="modal" aria-labelledby="modal-titulo">
+  <div class="folha">
+    <div class="confete" id="confete"></div>
+    <header><img src="img/bia.webp" width="512" height="512" alt=""><div><b id="modal-titulo">Bia · Tinli</b><span>lista do teste</span></div><button class="fechar" type="button" id="fechar" aria-label="Fechar">×</button></header>
+    <div class="progresso" aria-hidden="true"><i class="on"></i><i id="p2"></i></div>
+    <form class="corpo" id="form" novalidate>
+      <div id="passo1">
+        <div class="msg ia">Oi! Eu sou a Bia 👋 Bora garantir tua vaga no teste?<small>agora</small></div>
+        <div class="msg ia">Primeiro, como eu te chamo e qual é o teu WhatsApp?<small>agora</small></div>
+        <div class="campo">
+          <label>Teu nome<input type="text" id="nome" name="nome" autocomplete="name" required></label>
+          <label>WhatsApp com DDD<input type="tel" id="whatsapp" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" required></label>
+          <p class="erro" id="erro1" role="alert" hidden></p>
+          <button class="enviar" type="button" id="seguir">Continuar →</button>
+        </div>
+      </div>
+      <div id="passo2" hidden>
+        <div class="msg cli" id="eco"><small>agora</small></div>
+        <div class="msg ia">Show! Agora me conta do teu negócio, que eu já deixo tudo anotado.<small>agora</small></div>
+        <div class="campo">
+          <label>Qual é o teu negócio?<input type="text" id="negocio" name="negocio" placeholder="ex.: barbearia, clínica, loja de roupa"></label>
+          <fieldset class="chips"><legend>Teu negócio mais…</legend>
+            <label><input type="radio" name="tipo" value="agenda" checked><span>📅 Agenda horário</span></label>
+            <label><input type="radio" name="tipo" value="vende"><span>🛍️ Vende produto</span></label>
+            <label><input type="radio" name="tipo" value="os-dois"><span>Os dois</span></label>
+            <label><input type="radio" name="tipo" value="outro"><span>Outro</span></label>
+          </fieldset>
+          <fieldset class="chips"><legend>Quantas mensagens chegam por dia?</legend>
+            <label><input type="radio" name="mensagens_dia" value="ate-20" checked><span>Até 20</span></label>
+            <label><input type="radio" name="mensagens_dia" value="20-50"><span>20 a 50</span></label>
+            <label><input type="radio" name="mensagens_dia" value="50-100"><span>50 a 100</span></label>
+            <label><input type="radio" name="mensagens_dia" value="100+"><span>Mais de 100</span></label>
+          </fieldset>
+          <label>Cidade<input type="text" id="cidade" name="cidade" autocomplete="address-level2"></label>
+          <input class="oculto" id="site" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="check"><input type="checkbox" id="consentimento" name="consentimento"> Aceito ser chamado no WhatsApp sobre o teste da Tinli.</label>
+          <p class="erro" id="erro2" role="alert" hidden></p>
+          <button class="enviar" type="submit" id="enviar">Garantir minha vaga 🎉</button>
+          <button class="voltar" type="button" id="voltar">← voltar</button>
+        </div>
+      </div>
+      <div id="pronto" class="campo pronto" hidden>
+        <img src="img/zeca.webp" width="512" height="512" alt="">
+        <b>Vaga garantida!</b>
+        <span>Vou te chamar no WhatsApp quando abrir o teste do teu negócio. Enquanto isso, acompanha a construção no <a href="https://instagram.com/mateuzzp">@mateuzzp</a>.</span>
+        <button class="enviar" type="button" id="ok">Fechar</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<script>
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// topo: a linha aparece quando a página rola (como na LP)
+const topo = document.getElementById('topo');
+const rolou = () => topo.classList.toggle('rolou', scrollY > 8);
+rolou(); addEventListener('scroll', rolou, { passive: true });
+
+// modal: chat com a Bia em 2 passos
+const modal = document.getElementById('modal'), f = document.getElementById('form');
+const $ = (id) => document.getElementById(id);
+function abrir() { if (!modal.open) modal.showModal(); setTimeout(() => ($('pronto').hidden ? ($('passo2').hidden ? $('nome') : $('negocio')).focus() : null), 60); }
+document.querySelectorAll('[data-abrir]').forEach((b) => b.addEventListener('click', abrir));
+$('fechar').onclick = $('ok').onclick = () => modal.close();
+modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+if (location.hash === '#lista' || new URLSearchParams(location.search).has('quero')) abrir();
+
+function erro(id, txt) { const p = $(id); p.textContent = txt; p.hidden = !txt; }
+$('seguir').onclick = () => {
+  const nome = $('nome').value.trim(), zap = $('whatsapp').value.replace(/\D/g, '');
+  if (nome.length < 2) return erro('erro1', 'Me diz teu nome 🙂'), $('nome').focus();
+  if (zap.length < 10) return erro('erro1', 'Confere o WhatsApp com DDD.'), $('whatsapp').focus();
+  erro('erro1', '');
+  $('eco').firstChild?.nodeType === 3 && $('eco').firstChild.remove();
+  $('eco').prepend(`${nome.split(' ')[0]} · ${$('whatsapp').value.trim()}`);
+  $('passo1').hidden = true; $('passo2').hidden = false; $('p2').classList.add('on'); $('negocio').focus();
+};
+$('voltar').onclick = () => { $('passo2').hidden = true; $('passo1').hidden = false; $('p2').classList.remove('on'); $('nome').focus(); };
+$('whatsapp').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('seguir').click(); } });
+$('nome').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('whatsapp').focus(); } });
+
+function confete() {
+  if (calmo) return;
+  const cores = ['#FFD54A', '#1E7A57', '#FF8A6B', '#9B7BF0', '#3FBF8A'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('i'); c.style.left = Math.random() * 100 + '%'; c.style.background = cores[i % cores.length];
+    c.style.animationDelay = Math.random() * .4 + 's'; c.style.animationDuration = 1.2 + Math.random() + 's'; $('confete').append(c);
+  }
+  setTimeout(() => $('confete').replaceChildren(), 2600);
+}
+
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!$('consentimento').checked) return erro('erro2', 'Marca a caixinha pra eu poder te chamar.');
+  erro('erro2', ''); const btn = $('enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
+  const d = Object.fromEntries(new FormData(f));
+  d.consentimento = true;
+  d.origem = new URLSearchParams(location.search).get('utm_source') || 'agente';
+  try {
+    const r = await fetch('/api/lead', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(d)});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro || 'Não deu certo. Tenta de novo.');
+    $('passo2').hidden = true; $('pronto').hidden = false; confete(); $('ok').focus();
+    if (window.fbq) fbq('track', 'Lead');
+  } catch (err) {
+    erro('erro2', err.message); btn.disabled = false; btn.textContent = 'Garantir minha vaga 🎉';
+  }
+});
+</script>
+</body>
+</html>
